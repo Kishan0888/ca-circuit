@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CA_STEPS, COMPANY_STEPS } from '@/constants/content';
+import { CA_GETTING_STARTED, CA_STEPS, COMPANY_STEPS } from '@/constants/content';
 import { Steps } from '@/components/site/Steps';
 import { btnBrand, btnInk, container, h1, h2, lead } from '@/components/site/styles';
 
@@ -23,6 +23,8 @@ export default function HowItWorksPage() {
         <div className={`${container} grid gap-16 py-14 lg:grid-cols-2 lg:gap-20 lg:py-20`}>
           <div>
             <h2 className={`${h2} mb-8`}>For CAs</h2>
+            <Steps steps={CA_GETTING_STARTED} />
+            <h3 className="mb-6 mt-12 text-2xl font-bold text-heading">How CAs earn</h3>
             <Steps steps={CA_STEPS} />
             <Link href="/register?as=ca" className={`${btnBrand} mt-10`}>
               Join as a CA

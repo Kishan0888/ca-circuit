@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CA_FAQ, CA_FEATURES, CA_STEPS } from '@/constants/content';
+import { Check } from 'lucide-react';
+import { CA_CAN_DO, CA_FAQ, CA_FEATURES, CA_GETTING_STARTED, CA_STEPS, INVESTOR_CAN_DO } from '@/constants/content';
 import { Steps } from '@/components/site/Steps';
 import { FaqList } from '@/components/site/FaqList';
 import { btnBrand, btnLight, btnOutline, container, h1, h2, lead } from '@/components/site/styles';
@@ -17,6 +18,19 @@ const VALUES = [
   { title: 'Quality opportunities', text: 'Business opportunities that match the high standards of the CA profession.' },
   { title: 'Professional excellence', text: 'The highest standards of professionalism in every interaction on the network.' },
 ];
+
+function CheckList({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="mt-5 space-y-3">
+      {items.map((item) => (
+        <li key={item} className="flex gap-3 text-lg leading-relaxed">
+          <Check aria-hidden className="mt-1 size-5 shrink-0 text-accent" strokeWidth={3} />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function ForCAsPage() {
   return (
@@ -37,6 +51,26 @@ export default function ForCAsPage() {
         </div>
       </section>
 
+      <section className="bg-primary text-white">
+        <div className={`${container} py-14 lg:py-20`}>
+          <h2 className="text-3xl font-bold sm:text-4xl">Connect, collaborate, create value</h2>
+          <p className="mt-4 max-w-[62ch] text-lg leading-relaxed text-[#DDD7E6]">
+            The professional networking platform for Chartered Accountants to share business opportunities and grow
+            together.
+          </p>
+          <video
+            controls
+            playsInline
+            preload="none"
+            poster="/videos/for-cas-intro.jpg"
+            aria-label="Introduction to the network for Chartered Accountants"
+            className="mt-8 aspect-video w-full rounded-md bg-black"
+          >
+            <source src="/videos/for-cas-intro.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </section>
+
       <section className="bg-muted">
         <div className={`${container} py-16 lg:py-24`}>
           <h2 className={h2}>What the network offers CAs</h2>
@@ -48,6 +82,24 @@ export default function ForCAsPage() {
               </div>
             ))}
           </dl>
+        </div>
+      </section>
+
+      <section className={`${container} grid gap-12 py-16 lg:grid-cols-[1fr_1.4fr] lg:py-24`}>
+        <h2 className={h2}>Getting started</h2>
+        <Steps steps={CA_GETTING_STARTED} />
+      </section>
+
+      <section className="bg-primary text-white">
+        <div className={`${container} grid gap-12 py-16 md:grid-cols-2 lg:gap-20 lg:py-20`}>
+          <div>
+            <h2 className="text-3xl font-bold">For Chartered Accountants</h2>
+            <CheckList items={CA_CAN_DO} />
+          </div>
+          <div>
+            <h2 className="text-3xl font-bold">For professionals and investors</h2>
+            <CheckList items={INVESTOR_CAN_DO} />
+          </div>
         </div>
       </section>
 
@@ -67,7 +119,8 @@ export default function ForCAsPage() {
           <h2 className="text-3xl font-bold sm:text-4xl">Our mission</h2>
           <p className="mt-5 max-w-[62ch] text-xl leading-relaxed sm:text-2xl">
             To give Chartered Accountants across India a trusted place to discover business opportunities, form strategic
-            partnerships, share knowledge and grow their professional network.
+            partnerships, share knowledge and grow their professional network. We believe in the power of collaboration and
+            the strength of a united CA community.
           </p>
         </div>
       </section>
@@ -82,8 +135,14 @@ export default function ForCAsPage() {
               together.
             </p>
             <p>
-              CAs work with businesses every day, and those businesses are looking for investors, partners and projects.
-              So the network is now open to both.
+              Founded by a team of CAs and tech enthusiasts, we understood the challenges CAs face in finding the right
+              partners, investors or opportunities. Traditional networking platforms were too generic, and
+              industry-specific options were limited.
+            </p>
+            <p>
+              We built a platform that understands the CA profession, speaks its language and gives CAs the tools to grow
+              their practices, explore new ventures and build lasting professional relationships. Now it is open to
+              companies as well.
             </p>
           </div>
         </div>
