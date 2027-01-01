@@ -1,209 +1,179 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/hooks/useAuth';
+import { User } from '@/types';
+import { ENTITY_TYPES, INDUSTRIES, STATES } from '@/constants';
+import { FormError, SelectField, TextField } from '@/components/site/Field';
+import { btnBrand, btnInk, container } from '@/components/site/styles';
 
-export default function RegisterPage() {
+type Path = 'ca' | 'company';
+
+const PATHS: { id: Path; title: string; text: string }[] = [
+  { id: 'ca', title: 'Join as a CA', text: 'For Chartered Accountants in practice or industry.' },
+  { id: 'company', title: 'Register your Company', text: 'For companies, LLPs, firms, proprietorships and startups.' },
+];
+
+function RegisterContent() {
   const router = useRouter();
+  const as = useSearchParams().get('as');
+  const path: Path | null = as === 'ca' || as === 'company' ? as : null;
   const { register, user, userData, loading } = useAuth();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    role: 'registered' as 'registered' | 'ca',
-  });
   const [error, setError] = useState('');
-  const [registerLoading, setRegisterLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   // Redirect if already authenticated
   useEffect(() => {
     if (!loading && user && userData) {
-      if (userData.role === 'admin') {
-        router.push('/admin');
-      } else {
-        router.push('/dashboard');
-      }
+      router.push(userData.role === 'admin' ? '/admin' : '/dashboard');
     }
   }, [user, userData, loading, router]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!path) return;
     setError('');
 
-    // Validation
-    if (!formData.name || !formData.email || !formData.password) {
-      setError('All fields are required');
+    const form = new FormData(e.currentTarget);
+    const get = (key: string) => String(form.get(key) ?? '').trim();
+    const password = String(form.get('password') ?? '');
+
+    if (password.length < 6) {
+      setError('Use a password with at least 6 characters.');
+      return;
+    }
+    if (password !== String(form.get('confirmPassword') ?? '')) {
+      setError('The two passwords do not match. Enter the same password in both boxes.');
       return;
     }
 
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters');
-      return;
-    }
+    const keys =
+      path === 'company'
+        ? ['companyName', 'entityType', 'registrationNumber', 'industry', 'city', 'state', 'website', 'designation', 'phone', 'lookingTo']
+        : ['membershipNumber', 'city', 'state', 'phone'];
+    // Firestore rejects undefined, so only filled-in fields are saved.
+    const profile = Object.fromEntries(
+      keys.map((key) => [key, get(key)]).filter(([, value]) => value !== '')
+    ) as Partial<User>;
 
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-
-    setRegisterLoading(true);
-
-    const result = await register(formData.email, formData.password, formData.name, formData.role);
-    
-    if (result.success) {
-      // Redirect will be handled by useEffect
-    } else {
-      setError(result.error || 'Registration failed. Please try again.');
-      setRegisterLoading(false);
+    setSaving(true);
+    const result = await register(get('email'), password, get('name'), path === 'ca' ? 'ca' : 'registered', {
+      ...profile,
+      accountType: path,
+    });
+    if (!result.success) {
+      setError(result.error || 'Your account was not created. Check your details and try again.');
+      setSaving(false);
     }
   };
 
+  const company = path === 'company';
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/20 flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
-      >
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-lg mb-4">
-            <span className="text-white font-heading font-bold text-2xl">CA</span>
-          </div>
-          <h1 className="font-heading text-3xl font-bold text-heading mb-2">Create Account</h1>
-          <p className="text-muted-foreground">Join India's first CA networking platform</p>
-        </div>
+    <div className={`${container} max-w-3xl py-12 lg:py-16`}>
+      <h1 className="text-4xl font-bold text-heading sm:text-5xl">Join The Consortium</h1>
+      <p className="mt-3 text-lg">
+        Already have an account?{' '}
+        <Link href="/login" className="font-semibold text-brand underline underline-offset-4">
+          Log in
+        </Link>
+      </p>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Register</CardTitle>
-            <CardDescription>Fill in your details to create your account</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <div className="flex items-center gap-2 p-3 bg-destructive/10 text-destructive rounded-lg text-sm">
-                  <AlertCircle className="h-4 w-4" />
-                  {error}
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-                  <Input
-                    id="name"
-                    type="text"
-                    placeholder="John Doe"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="pl-10"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="pl-10"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="role">I am a</Label>
-                <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value as 'registered' | 'ca' })}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="registered">Professional / Investor</SelectItem>
-                    <SelectItem value="ca">Chartered Accountant</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="pl-10"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    placeholder="••••••••"
-                    value={formData.confirmPassword}
-                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                    className="pl-10"
-                    required
-                  />
-                </div>
-                {formData.confirmPassword && formData.password === formData.confirmPassword && (
-                  <div className="flex items-center gap-2 text-sm text-green-600">
-                    <CheckCircle className="h-4 w-4" />
-                    Passwords match
-                  </div>
-                )}
-              </div>
-
-              <Button type="submit" className="w-full bg-gold hover:bg-gold/90 text-white" disabled={registerLoading}>
-                {registerLoading ? 'Creating account...' : 'Create Account'}
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </form>
-
-            <div className="mt-6 text-center">
-              <p className="text-sm text-muted-foreground">
-                Already have an account?{' '}
-                <Link href="/login" className="text-primary font-medium hover:underline">
-                  Sign in
-                </Link>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="mt-6 text-center text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-primary">
-            ← Back to Home
+      <nav aria-label="Account type" className="mt-8 grid gap-3 sm:grid-cols-2">
+        {PATHS.map((p) => (
+          <Link
+            key={p.id}
+            href={`/register?as=${p.id}`}
+            replace
+            scroll={false}
+            aria-current={path === p.id ? 'true' : undefined}
+            className={`rounded-md border-2 p-5 transition-colors ${
+              path === p.id
+                ? p.id === 'ca'
+                  ? 'border-brand bg-brand text-white'
+                  : 'border-primary bg-primary text-white'
+                : 'border-border text-foreground hover:border-primary'
+            }`}
+          >
+            <span className={`block text-xl font-bold ${path === p.id ? '' : 'text-heading'}`}>{p.title}</span>
+            <span className="mt-1 block">{p.text}</span>
           </Link>
-        </div>
-      </motion.div>
+        ))}
+      </nav>
+
+      {path && (
+        <form key={path} onSubmit={handleSubmit} className="mt-10 space-y-10">
+          {company && (
+            <fieldset className="grid gap-5 sm:grid-cols-2">
+              <legend className="mb-5 text-2xl font-bold text-heading">Company</legend>
+              <div className="sm:col-span-2">
+                <TextField id="companyName" label="Company name" autoComplete="organization" required />
+              </div>
+              <SelectField id="entityType" label="Entity type" options={ENTITY_TYPES} required />
+              <TextField id="registrationNumber" label="CIN, LLPIN or GSTIN" hint="Helps our team verify your company." />
+              <SelectField id="industry" label="Industry" options={INDUSTRIES} required />
+              <TextField id="website" label="Website" type="url" placeholder="https://" autoComplete="url" />
+              <TextField id="city" label="City" required />
+              <SelectField id="state" label="State" options={STATES} required />
+              <div className="sm:col-span-2">
+                <SelectField
+                  id="lookingTo"
+                  label="Looking to"
+                  required
+                  options={[
+                    { value: 'share', label: 'Share opportunities' },
+                    { value: 'explore', label: 'Explore opportunities' },
+                    { value: 'both', label: 'Both' },
+                  ]}
+                />
+              </div>
+            </fieldset>
+          )}
+
+          <fieldset className="grid gap-5 sm:grid-cols-2">
+            <legend className="mb-5 text-2xl font-bold text-heading">{company ? 'Authorised person' : 'Your details'}</legend>
+            <TextField id="name" label="Full name" autoComplete="name" required />
+            {company ? (
+              <TextField id="designation" label="Designation" autoComplete="organization-title" required />
+            ) : (
+              <TextField id="membershipNumber" label="ICAI membership number" hint="Helps our team verify your profile." />
+            )}
+            <TextField id="email" label={company ? 'Work email' : 'Email'} type="email" autoComplete="email" required />
+            <TextField id="phone" label="Mobile" type="tel" autoComplete="tel" required={company} />
+            {!company && (
+              <>
+                <TextField id="city" label="City" />
+                <SelectField id="state" label="State" options={STATES} />
+              </>
+            )}
+            <TextField id="password" label="Password" type="password" autoComplete="new-password" hint="At least 6 characters." required />
+            <TextField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" required />
+          </fieldset>
+
+          {company && (
+            <label className="flex items-start gap-3 leading-relaxed">
+              <input type="checkbox" required className="mt-1 size-5 shrink-0 accent-[#A3182F]" />
+              <span>I am authorised to register this company, and the details I have given are accurate.</span>
+            </label>
+          )}
+
+          {error && <FormError>{error}</FormError>}
+
+          <button type="submit" disabled={saving} className={`${company ? btnInk : btnBrand} w-full disabled:opacity-60 sm:w-auto`}>
+            {saving ? 'Creating your account…' : company ? 'Register Company' : 'Join as a CA'}
+          </button>
+        </form>
+      )}
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense>
+      <RegisterContent />
+    </Suspense>
   );
 }

@@ -82,7 +82,7 @@ export default function AdminAnalyticsPage() {
               <CardTitle>Opportunities by Category</CardTitle>
             </CardHeader>
             <CardContent>
-              <BarChart data={categoryDist} barColor="var(--color-gold)" />
+              <BarChart data={categoryDist} barColor="var(--color-brand)" />
             </CardContent>
           </Card>
 

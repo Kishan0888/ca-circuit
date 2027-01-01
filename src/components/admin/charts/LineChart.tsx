@@ -10,7 +10,7 @@ interface LineChartProps {
 }
 
 // A minimal, dependency-free SVG line chart for trend data (e.g. signups/day).
-export function LineChart({ data, height = 220, lineColor = 'var(--color-gold)' }: LineChartProps) {
+export function LineChart({ data, height = 220, lineColor = 'var(--color-brand)' }: LineChartProps) {
   const uid = useId();
   const max = Math.max(1, ...data.map(d => d.value));
 

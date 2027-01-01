@@ -66,7 +66,7 @@ export default function LoginPage() {
 };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/20 flex items-center justify-center p-4">
+    <div className="flex justify-center bg-muted px-4 py-14">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -74,17 +74,14 @@ export default function LoginPage() {
         className="w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-lg mb-4">
-            <span className="text-white font-heading font-bold text-2xl">CA</span>
-          </div>
-          <h1 className="font-heading text-3xl font-bold text-heading mb-2">Welcome Back</h1>
-          <p className="text-muted-foreground">Sign in to your CA Connect account</p>
+          <h1 className="font-heading text-3xl font-bold text-heading mb-2">Welcome back</h1>
+          <p className="text-muted-foreground">Log in to your account on The Consortium</p>
         </div>
 
         <Card>
           <CardHeader>
             <CardTitle>Login</CardTitle>
-            <CardDescription>Enter your credentials to access your account</CardDescription>
+            <CardDescription>Use your email and password</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -132,8 +129,8 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <Button type="submit" className="w-full bg-gold hover:bg-gold/90 text-white" disabled={loginLoading}>
-                {loginLoading ? 'Signing in...' : 'Sign In'}
+              <Button type="submit" className="w-full bg-brand hover:bg-brand/90 text-white" disabled={loginLoading}>
+                {loginLoading ? 'Logging in…' : 'Log in'}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
 
@@ -186,18 +183,13 @@ export default function LoginPage() {
               <p className="text-sm text-muted-foreground">
                 Don't have an account?{' '}
                 <Link href="/register" className="text-primary font-medium hover:underline">
-                  Create free account
+                  Join The Consortium
                 </Link>
               </p>
             </div>
           </CardContent>
         </Card>
 
-        <div className="mt-6 text-center text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-primary">
-            ← Back to Home
-          </Link>
-        </div>
       </motion.div>
     </div>
   );

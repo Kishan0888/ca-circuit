@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserOpportunities } from '@/hooks/useOpportunities';
 import { useBookmarks } from '@/hooks/useBookmarks';
+import { categoryLabel } from '@/utils/category';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 function DashboardContent() {
@@ -25,7 +26,7 @@ function DashboardContent() {
   const rejectedOpportunities = opportunities.filter(o => o.status === 'rejected');
 
   return (
-    <div className="min-h-screen bg-background pt-20">
+    <div className="min-h-screen bg-background pt-4">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <motion.div
@@ -39,12 +40,12 @@ function DashboardContent() {
                 Welcome back, {userData.name}
               </h1>
               <p className="text-muted-foreground">
-                {userData.role === 'ca' ? 'Chartered Accountant' : 'Professional'} Dashboard
+                {userData.role === 'ca' ? 'Chartered Accountant' : userData.companyName || 'Member'} dashboard
               </p>
             </div>
             {['ca', 'registered'].includes(userData.role) && (
   <Link href="/dashboard/create-opportunity">
-    <Button className="bg-gold hover:bg-gold/90 text-white">
+    <Button className="bg-brand hover:bg-brand/90 text-white">
       <Plus className="mr-2 h-4 w-4" />
       Create Opportunity
     </Button>
@@ -133,7 +134,7 @@ function DashboardContent() {
                           <div key={opp.id} className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg">
                             <div className="flex-1 min-w-0">
                               <p className="font-medium truncate">{opp.title}</p>
-                              <p className="text-sm text-muted-foreground">{opp.category}</p>
+                              <p className="text-sm text-muted-foreground">{categoryLabel(opp.category)}</p>
                             </div>
                             <Badge
                               variant={
@@ -238,7 +239,7 @@ function DashboardContent() {
                       <p className="text-muted-foreground mb-4">No opportunities yet</p>
                       {['ca', 'registered'].includes(userData.role) && (
                         <Link href="/dashboard/create-opportunity">
-                          <Button className="bg-gold hover:bg-gold/90 text-white">
+                          <Button className="bg-brand hover:bg-brand/90 text-white">
                             Create Your First Opportunity
                           </Button>
                         </Link>
@@ -250,7 +251,7 @@ function DashboardContent() {
                         <div key={opp.id} className="flex items-center justify-between p-4 border rounded-lg">
                           <div className="flex-1 min-w-0">
                             <p className="font-medium">{opp.title}</p>
-                            <p className="text-sm text-muted-foreground">{opp.category} • {opp.city}</p>
+                            <p className="text-sm text-muted-foreground">{categoryLabel(opp.category)} • {opp.city}</p>
                           </div>
                           <Badge
                             variant={

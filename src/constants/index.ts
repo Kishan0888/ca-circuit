@@ -1,11 +1,24 @@
 // Categories
+// `ids` lists the older category ids that now belong to this category, so existing
+// listings stay findable.
 export const CATEGORIES = [
-  { id: 'partnership', name: 'Partnership', icon: 'Handshake' },
-  { id: 'franchise', name: 'Franchise', icon: 'Store' },
-  { id: 'investment', name: 'Investment', icon: 'TrendingUp' },
-  { id: 'consulting', name: 'Consulting', icon: 'Briefcase' },
-  { id: 'advisory', name: 'Advisory', icon: 'Lightbulb' },
-  { id: 'audit', name: 'Audit', icon: 'FileCheck' },
+  { id: 'investment', name: 'Investment and fundraising', short: 'Investment', examples: 'Equity, debt, strategic investors', ids: ['investment'] },
+  { id: 'mergers', name: 'Mergers and acquisitions', short: 'Mergers', examples: 'Buying, selling or merging a business', ids: ['mergers'] },
+  { id: 'partnership', name: 'Partnership', short: 'Partnership', examples: 'Joint ventures, distribution, technology tie-ups', ids: ['partnership'] },
+  { id: 'franchise', name: 'Franchise', short: 'Franchise', examples: 'Offering or taking up a franchise', ids: ['franchise'] },
+  { id: 'vendors', name: 'Vendors and suppliers', short: 'Suppliers', examples: 'Sourcing needs and supply offers', ids: ['vendors'] },
+  { id: 'projects', name: 'Projects and mandates', short: 'Projects', examples: 'Work open to bids or collaboration', ids: ['projects'] },
+  { id: 'consulting', name: 'Consulting and advisory', short: 'Advisory', examples: 'Tax, finance, compliance and growth support', ids: ['consulting', 'advisory', 'audit'] },
+  { id: 'surplus', name: 'Surplus cash and assets', short: 'Surplus', examples: 'Capital or assets available for deployment', ids: ['surplus'] },
+] as const;
+
+export const ENTITY_TYPES = [
+  'Private limited company',
+  'Public limited company',
+  'LLP',
+  'Partnership firm',
+  'Proprietorship',
+  'Startup',
 ] as const;
 
 // Industries
@@ -177,9 +190,10 @@ export const MEMBERSHIP_PLANS = {
 // Navigation Links
 export const NAV_LINKS = [
   { href: '/', label: 'Home' },
-  { href: '/about', label: 'About' },
+  { href: '/for-cas', label: 'For CAs' },
+  { href: '/for-companies', label: 'For Companies' },
+  { href: '/opportunities', label: 'Opportunities' },
   { href: '/how-it-works', label: 'How It Works' },
-  { href: '/opportunities', label: 'Explore Opportunity' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
 ] as const;

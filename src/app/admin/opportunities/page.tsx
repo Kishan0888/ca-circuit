@@ -234,8 +234,8 @@ function AdminOpportunitiesContent() {
                             <p className="font-medium truncate">{opp.title}</p>
                             <Badge variant={STATUS_BADGE[opp.status]}>{opp.status}</Badge>
                             {opp.isFeatured && (
-                              <Badge variant="outline" className="text-gold border-gold">
-                                <Star className="h-3 w-3 mr-1 fill-gold text-gold" />
+                              <Badge variant="outline" className="text-brand border-brand">
+                                <Star className="h-3 w-3 mr-1 fill-brand text-brand" />
                                 Featured
                               </Badge>
                             )}

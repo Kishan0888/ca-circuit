@@ -64,7 +64,7 @@ export default function OpportunityImport() {
 
           <div className="border-2 border-dashed rounded-3xl p-12 text-center">
 
-            <UploadCloud className="mx-auto h-14 w-14 text-gold mb-5" />
+            <UploadCloud className="mx-auto h-14 w-14 text-brand mb-5" />
 
             <h2 className="text-2xl font-bold mb-3">
 

@@ -1,18 +1,10 @@
 'use client';
-import Image from "next/image";
-import { useState, useEffect } from 'react';
+
+import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Menu,
-  X,
-  Search,
-  LogOut,
-  Bell,
-  Upload,
-  Compass,
-} from 'lucide-react';
+import { Bell, ChevronDown, LogOut, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -26,22 +18,13 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/hooks/useNotifications';
 import { NAV_LINKS } from '@/constants';
+import { btnBrand, btnInk } from '@/components/site/styles';
 
 export function Navigation() {
   const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user, userData, logout } = useAuth();
   const { unreadCount } = useNotifications(user?.uid || '');
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -52,246 +35,155 @@ export function Navigation() {
     return null;
   }
 
-  return (
-    <motion.nav
-  initial={{ y: -100 }}
-  animate={{ y: 0 }}
-  className="fixed top-5 left-0 right-0 z-50 px-4"
->
-<div className="max-w-7xl mx-auto">
-<div
-  className={`flex items-center justify-between h-20 px-8 rounded-full transition-all duration-300 ${
-    isScrolled
-      ? "bg-white/80 backdrop-blur-xl border border-slate-200 shadow-xl"
-      : "bg-white/70 backdrop-blur-lg border border-slate-100 shadow-lg"
-  }`}
->          {/* Logo */}
-          
-            <Link href="/" className="flex items-center">
-  <Image
-  src="/logo.png"
-  alt="CA Connect"
-  width={180}
-  height={70}
-  priority
-  unoptimized
-  className="h-18 w-auto object-contain transition-all duration-300"
-/>
-</Link>
+  const close = () => setMenuOpen(false);
+  const isCurrent = (href: string) => (href === '/' ? pathname === '/' : pathname?.startsWith(href));
+  const shareHref = user ? '/dashboard/create-opportunity' : '/login?redirect=/dashboard/create-opportunity';
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+  return (
+    <header className="sticky top-0 z-50 border-b border-border bg-white">
+      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+        <Link href="/" onClick={close} className="shrink-0">
+          <Image src="/brand/logo.svg" alt="The Consortium" width={209} height={36} priority unoptimized className="h-9 w-auto" />
+        </Link>
+
+        <nav aria-label="Main" className="hidden items-center gap-6 xl:flex">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={isCurrent(link.href) ? 'page' : undefined}
+              className="border-b-2 border-transparent py-1 text-base font-medium text-heading hover:text-brand aria-[current=page]:border-brand aria-[current=page]:text-brand"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {user && userData ? (
+            <>
+              <Link
+                href={shareHref}
+                className="hidden h-10 items-center rounded-md bg-brand px-4 font-semibold text-white hover:bg-[#861225] sm:inline-flex"
+              >
+                Share opportunity
+              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={<Button variant="ghost" size="icon" className="relative size-10" aria-label="Notifications" />}
+                >
+                  <Bell className="size-5" />
+                  {unreadCount > 0 && (
+                    <Badge className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center bg-brand p-0">
+                      {unreadCount}
+                    </Badge>
+                  )}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-72">
+                  <p className="px-2 py-3 text-sm">
+                    {unreadCount > 0 ? `You have ${unreadCount} unread notifications.` : 'No new notifications.'}
+                  </p>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={<Button variant="ghost" className="relative h-10 w-10 rounded-full" aria-label="Your account" />}
+                >
+                  <Avatar>
+                    <AvatarImage src={userData.profileImage} alt={userData.name} />
+                    <AvatarFallback>{userData.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-60">
+                  <div className="px-2 py-1.5">
+                    <p className="text-sm font-medium">{userData.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">{userData.email}</p>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem render={<Link href={userData.role === 'admin' ? '/admin' : '/dashboard'} />}>
+                    {userData.role === 'admin' ? 'Admin panel' : 'Dashboard'}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Log out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          ) : (
+            <div className="hidden items-center gap-2 sm:flex">
+              <Link href="/login" className="inline-flex h-10 items-center px-3 font-semibold text-heading hover:text-brand">
+                Login
+              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={<Button className="h-10 bg-brand px-4 text-base font-semibold text-white hover:bg-[#861225]" />}
+                >
+                  Join
+                  <ChevronDown />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64 p-1.5">
+                  <DropdownMenuItem render={<Link href="/register?as=ca" />} className="py-2.5 text-base font-semibold">
+                    Join as a CA
+                  </DropdownMenuItem>
+                  <DropdownMenuItem render={<Link href="/register?as=company" />} className="py-2.5 text-base font-semibold">
+                    Register your Company
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-11 xl:hidden"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+          </Button>
+        </div>
+      </div>
+
+      {menuOpen && (
+        <div className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-border px-5 pb-8 pt-2 sm:px-8 xl:hidden">
+          <nav aria-label="Main">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative text-sm font-semibold transition-all duration-300 hover:text-gold ${
-  pathname === link.href
-    ? "text-gold"
-    : "text-slate-700"
-}`}
+                onClick={close}
+                aria-current={isCurrent(link.href) ? 'page' : undefined}
+                className="block border-b border-border py-3.5 text-lg font-semibold text-heading aria-[current=page]:text-brand"
               >
                 {link.label}
               </Link>
             ))}
-          </div>
-
-          {/* Right Side Actions */}
-          <div className="flex items-center space-x-4">
-            {/* Search */}
-            <Link href="/opportunities">
-              <Button
-  variant="ghost"
-  size="icon"
-  className="hidden sm:flex rounded-full hover:bg-gold/10"
->
-                <Search className="h-5 w-5" />
-              </Button>
-            </Link>
-
-            {/* Opportunity Actions */}
-<div className="hidden lg:flex items-center gap-2">
-  
-
-  {user ? (
-    <Link href="/dashboard/create-opportunity">
-      <Button className="rounded-full bg-gold hover:bg-[#b8860b] text-white">
-        <Upload className="mr-2 h-4 w-4" />
-        Share Opportunity
-      </Button>
-    </Link>
-  ) : (
-    <Link href="/login?redirect=/dashboard/create-opportunity">
-      <Button className="rounded-full bg-gold hover:bg-[#b8860b] text-white">
-        <Upload className="mr-2 h-4 w-4" />
-        Share Opportunity
-      </Button>
-    </Link>
-  )}
-</div>
-
-            {user && userData ? (
-              <>
-                {/* Notifications */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="relative" />}>
-                      <Bell className="h-5 w-5" />
-                      {unreadCount > 0 && (
-                        <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-gold">
-                          {unreadCount}
-                        </Badge>
-                      )}
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-80">
-                    <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">Notifications</div>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <Link href="/dashboard/notifications" className="w-full">
-                        View All Notifications
-                      </Link>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                {/* User Menu */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button variant="ghost" className="relative h-10 w-10 rounded-full" />}>
-                      <Avatar>
-                        <AvatarImage src={userData.profileImage} alt={userData.name} />
-                        <AvatarFallback>{userData.name.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    <div className="flex flex-col space-y-1 px-2 py-1.5">
-                      <p className="text-sm font-medium">{userData.name}</p>
-                      <p className="text-xs text-muted-foreground">{userData.email}</p>
-                    </div>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <Link href="/dashboard">Dashboard</Link>
-                    </DropdownMenuItem>
-        
-                    
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleLogout}>
-                      <LogOut className="mr-2 h-4 w-4" />
-                      Logout
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </>
+          </nav>
+          <div className="mt-6 flex flex-col gap-3">
+            {user ? (
+              <Link href={shareHref} onClick={close} className={btnBrand}>
+                Share opportunity
+              </Link>
             ) : (
-              <div className="hidden md:flex items-center space-x-2">
-                <Link href="/login">
-                  <Button variant="ghost">Login</Button>
+              <>
+                <Link href="/register?as=ca" onClick={close} className={btnBrand}>
+                  Join as a CA
                 </Link>
-                <Link href="/register">
-                  <Button className="rounded-full bg-gold hover:bg-[#b8860b] text-white px-6 shadow-lg hover:shadow-xl transition-all duration-300">Join Network</Button>
+                <Link href="/register?as=company" onClick={close} className={btnInk}>
+                  Register your Company
                 </Link>
-              </div>
+                <Link href="/login" onClick={close} className="py-3 text-center text-lg font-semibold text-heading">
+                  Login
+                </Link>
+              </>
             )}
-
-            {/* Mobile Menu Button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
           </div>
         </div>
-      </div>
-
-      {/* Mobile Menu */}
-<AnimatePresence>
-  {isMobileMenuOpen && (
-    <motion.div
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: 'auto' }}
-      exit={{ opacity: 0, height: 0 }}
-      className="md:hidden border-t border-border bg-background"
-    >
-      <div className="px-4 py-4 space-y-3">
-
-        {/* Main Navigation */}
-        {NAV_LINKS.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={`block py-2 text-sm font-medium transition-colors hover:text-primary ${
-              pathname === link.href
-                ? 'text-primary'
-                : 'text-foreground'
-            }`}
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            {link.label}
-          </Link>
-        ))}
-
-        {/* Mobile Action Buttons */}
-        <div className="pt-2 space-y-2 border-t border-border">
-
-          {/* Explore Opportunities */}
-          <Link
-            href="/opportunities"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="block"
-          >
-            <Button
-              variant="outline"
-              className="w-full justify-center rounded-full border-gold text-gold hover:bg-gold/10"
-            >
-              Explore Opportunities
-            </Button>
-          </Link>
-
-          {/* Submit / Import Opportunity */}
-          <Link
-            href={
-              user
-                ? "/dashboard/create-opportunity"
-                : "/login?redirect=/dashboard/create-opportunity"
-            }
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="block"
-          >
-            <Button
-              className="w-full justify-center rounded-full bg-gold hover:bg-[#b8860b] text-white"
-            >
-              Share Opportunity
-            </Button>
-          </Link>
-
-        </div>
-
-        {/* Authentication */}
-        {!user ? (
-          <div className="pt-2 border-t border-border space-y-1">
-            <Link
-              href="/login"
-              className="block py-2 text-sm font-medium"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Login
-            </Link>
-
-            <Link
-              href="/register"
-              className="block py-2 text-sm font-medium text-gold"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Join Network
-            </Link>
-          </div>
-        ) : null}
-
-      </div>
-    </motion.div>
-  )}
-</AnimatePresence>
-    </motion.nav>
+      )}
+    </header>
   );
 }

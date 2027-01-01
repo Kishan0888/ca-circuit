@@ -10,7 +10,7 @@ export default function ImportOpportunitiesPage() {
         </h1>
 
         <p className="text-muted-foreground mt-2">
-          Upload an Excel file to bulk import opportunities into CA Connect.
+          Upload an Excel file to bulk import opportunities into The Consortium.
         </p>
 
       </div>

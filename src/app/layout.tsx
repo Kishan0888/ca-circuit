@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/hooks/useAuth";
 import { Navigation } from "@/components/layout/Navigation";
 import { Footer } from "@/components/layout/Footer";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
+const anek = localFont({
+  src: "./fonts/anek-latin.woff2",
+  variable: "--font-anek",
+  weight: "100 800",
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "THE CA Connect - Connect • Collaborate • Create Value",
-  description: "India's first professional networking platform exclusively built for Chartered Accountants. Share business opportunities, collaborate, and create value with the CA community.",
+  title: {
+    default: "The Consortium: business opportunities for CAs and companies",
+    template: "%s | The Consortium",
+  },
+  description:
+    "Connect, collaborate and grow on one network. Chartered Accountants and companies across India share opportunities and find what they need.",
 };
 
 export default function RootLayout({
@@ -28,10 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${playfair.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${anek.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <AuthProvider>
           <Navigation />

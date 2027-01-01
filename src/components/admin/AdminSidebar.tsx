@@ -28,7 +28,7 @@ export function AdminSidebarContent({ onNavigate }: AdminSidebarProps) {
           <ShieldCheck className="h-5 w-5 text-sidebar-primary-foreground" />
         </div>
         <div>
-          <p className="font-heading font-bold text-sm leading-tight">CA Connect</p>
+          <p className="font-heading font-bold text-sm leading-tight">The Consortium</p>
           <p className="text-xs text-muted-foreground leading-tight">Admin Panel</p>
         </div>
       </div>

@@ -15,6 +15,7 @@ import { useOpportunities } from '@/hooks/useOpportunities';
 import { useAuth } from '@/hooks/useAuth';
 import { CATEGORIES, INDUSTRIES, INVESTMENT_RANGES, BUSINESS_TYPES } from '@/constants';
 import { SearchQuery, FilterOptions } from '@/types';
+import { categoryLabel, investmentLabel } from '@/utils/category';
 
 function OpportunitiesContent() {
   const searchParams = useSearchParams();
@@ -58,7 +59,7 @@ function OpportunitiesContent() {
   };
 
   return (
-    <div className="min-h-screen bg-background pt-20">
+    <div className="min-h-screen bg-background pt-4">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <motion.div
@@ -66,8 +67,8 @@ function OpportunitiesContent() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="font-heading text-4xl font-bold text-heading mb-2">Opportunity Feed</h1>
-          <p className="text-lg text-muted-foreground">Discover business opportunities from verified Chartered Accountants</p>
+          <h1 className="font-heading text-4xl font-bold text-heading mb-2">Opportunities</h1>
+          <p className="text-lg text-muted-foreground">Discover business opportunities from CAs and companies across India</p>
         </motion.div>
 
         {/* Search and Filters */}
@@ -93,7 +94,7 @@ function OpportunitiesContent() {
                   <SlidersHorizontal className="mr-2 h-4 w-4" />
                   Filters
                   {(filters.category || filters.industry || filters.investmentRange || filters.location || filters.businessType) && (
-                    <Badge className="ml-2 bg-gold text-white">Active</Badge>
+                    <Badge className="ml-2 bg-brand text-white">Active</Badge>
                   )}
               </SheetTrigger>
               <SheetContent>
@@ -179,7 +180,7 @@ function OpportunitiesContent() {
                     <Button onClick={clearFilters} variant="outline" className="flex-1">
                       Clear All
                     </Button>
-                    <Button onClick={() => setIsFilterOpen(false)} className="flex-1 bg-gold hover:bg-gold/90 text-white">
+                    <Button onClick={() => setIsFilterOpen(false)} className="flex-1 bg-brand hover:bg-brand/90 text-white">
                       Apply Filters
                     </Button>
                   </div>
@@ -205,7 +206,7 @@ function OpportunitiesContent() {
             <div className="flex flex-wrap gap-2 mt-4">
               {filters.category && (
                 <Badge variant="secondary" className="cursor-pointer" onClick={() => handleFilterChange('category', '')}>
-                  Category: {filters.category} ✕
+                  Category: {categoryLabel(filters.category)} ✕
                 </Badge>
               )}
               {filters.industry && (
@@ -326,7 +327,7 @@ function OpportunitiesContent() {
                       </span>
 
                       {opportunity.isFeatured && (
-                        <Badge className="bg-gold text-white text-[10px]">
+                        <Badge className="bg-brand text-white text-[10px]">
                           Featured
                         </Badge>
                       )}
@@ -357,7 +358,7 @@ function OpportunitiesContent() {
                 <td className="px-4 py-4">
                   <div>
                     <p className="font-medium">
-                      {opportunity.category}
+                      {categoryLabel(opportunity.category)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {opportunity.industry}
@@ -377,8 +378,8 @@ function OpportunitiesContent() {
 
                 {/* Investment */}
                 <td className="px-4 py-4 whitespace-nowrap">
-                  <span className="font-semibold text-gold">
-                    {opportunity.investmentRange}
+                  <span className="font-semibold text-brand">
+                    {investmentLabel(opportunity.investmentRange)}
                   </span>
                 </td>
 
@@ -386,7 +387,7 @@ function OpportunitiesContent() {
                 <td className="px-5 py-4 text-right">
                   <Link
   href={`/opportunities/${opportunity.id}`}
-  className="inline-flex items-center justify-center rounded-md bg-gold px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-gold/90"
+  className="inline-flex items-center justify-center rounded-md bg-brand px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand/90"
 >
   View Details
 </Link>
@@ -417,7 +418,7 @@ function OpportunitiesContent() {
                   </h3>
 
                   {opportunity.isFeatured && (
-                    <Badge className="bg-gold text-white text-[10px] shrink-0">
+                    <Badge className="bg-brand text-white text-[10px] shrink-0">
                       Featured
                     </Badge>
                   )}
@@ -445,7 +446,7 @@ function OpportunitiesContent() {
                     Category
                   </p>
                   <p className="font-medium truncate">
-                    {opportunity.category}
+                    {categoryLabel(opportunity.category)}
                   </p>
                 </div>
 
@@ -462,8 +463,8 @@ function OpportunitiesContent() {
                   <p className="text-xs text-muted-foreground">
                     Investment
                   </p>
-                  <p className="font-semibold text-gold">
-                    {opportunity.investmentRange}
+                  <p className="font-semibold text-brand">
+                    {investmentLabel(opportunity.investmentRange)}
                   </p>
                 </div>
 
@@ -472,7 +473,7 @@ function OpportunitiesContent() {
               {/* Action */}
               <Link
   href={`/opportunities/${opportunity.id}`}
-  className="flex w-full items-center justify-center rounded-md bg-gold px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gold/90"
+  className="flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand/90"
 >
   View Opportunity
 </Link>
@@ -493,7 +494,7 @@ function OpportunitiesContent() {
 export default function OpportunitiesPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-background pt-20 flex items-center justify-center">
+      <div className="min-h-screen bg-background pt-4 flex items-center justify-center">
         <p className="text-muted-foreground">Loading opportunities...</p>
       </div>
     }>

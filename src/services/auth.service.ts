@@ -16,7 +16,7 @@ import { User as UserType, UserRole } from '@/types';
 
 export const authService = {
   // Register new user
-  async register(email: string, password: string, name: string, role: UserRole = 'registered') {
+  async register(email: string, password: string, name: string, role: UserRole = 'registered', profile: Partial<UserType> = {}) {
     try {
       console.log('[AUTH] Registration started for:', email);
       console.log('[AUTH] Firebase auth instance:', auth);
@@ -47,6 +47,7 @@ export const authService = {
       await setDoc(
         doc(db, "users", user.uid),
         {
+          ...profile,
           id: user.uid,
           name: name,
           email: user.email,

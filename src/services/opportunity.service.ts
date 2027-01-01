@@ -19,6 +19,7 @@ import { db } from '@/lib/firebase';
 import { sortByCreatedAtDesc, sortByFieldAsc, sortByFieldDesc } from '@/lib/firestore-utils';
 import { Opportunity, OpportunityStatus, CreateOpportunityForm, FilterOptions, SearchQuery } from '@/types';
 import { INVESTMENT_RANGES } from '@/constants';
+import { inCategory } from '@/utils/category';
 
 export const opportunityService = {
   // Create new opportunity
@@ -229,7 +230,7 @@ investmentMax: selectedRange?.max ?? 999999999,
 
       // Apply filters client-side to avoid composite index requirements
       if (searchQuery.filters.category) {
-        opportunities = opportunities.filter(opp => opp.category === searchQuery.filters.category);
+        opportunities = opportunities.filter(opp => inCategory(opp.category, searchQuery.filters.category!));
       }
       if (searchQuery.filters.industry) {
         opportunities = opportunities.filter(opp => opp.industry === searchQuery.filters.industry);

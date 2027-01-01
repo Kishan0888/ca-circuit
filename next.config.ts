@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    // The About page became the For CAs page.
+    return [{ source: "/about", destination: "/for-cas", permanent: false }];
+  },
 };
 
 export default nextConfig;

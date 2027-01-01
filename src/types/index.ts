@@ -22,6 +22,13 @@ export interface User {
   designation?: string;
   city?: string;
   state?: string;
+  accountType?: 'ca' | 'company';
+  entityType?: string;
+  registrationNumber?: string; // CIN, LLPIN or GSTIN
+  membershipNumber?: string; // ICAI membership number
+  industry?: string;
+  website?: string;
+  lookingTo?: 'share' | 'explore' | 'both';
   membershipType?: 'free' | 'premium' | 'enterprise';
   membershipExpiry?: Date;
   isVerified: boolean;

@@ -10,7 +10,7 @@ interface AuthContextType {
   userData: UserType | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  register: (email: string, password: string, name: string, role?: 'registered' | 'ca') => Promise<{ success: boolean; error?: string }>;
+  register: (email: string, password: string, name: string, role?: 'registered' | 'ca', profile?: Partial<UserType>) => Promise<{ success: boolean; error?: string }>;
   loginWithGoogle: () => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<{ success: boolean; error?: string }>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
@@ -50,8 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return result;
   };
 
-  const register = async (email: string, password: string, name: string, role: 'registered' | 'ca' = 'registered') => {
-    const result = await authService.register(email, password, name, role);
+  const register = async (email: string, password: string, name: string, role: 'registered' | 'ca' = 'registered', profile?: Partial<UserType>) => {
+    const result = await authService.register(email, password, name, role, profile);
     if (result.success && result.user) {
       const data = await authService.getUserData(result.user.uid);
       setUserData(data);

@@ -30,6 +30,21 @@ function formatDate(value: User['createdAt']): string {
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+// What an admin needs in order to verify a CA or company.
+function verificationDetails(user: User): string {
+  return [
+    user.companyName,
+    user.entityType,
+    user.registrationNumber && `CIN/LLPIN/GSTIN ${user.registrationNumber}`,
+    user.membershipNumber && `ICAI ${user.membershipNumber}`,
+    user.designation,
+    user.phone,
+    user.website,
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
 export default function AdminUsersPage() {
   const { userData: currentAdmin } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
@@ -181,6 +196,9 @@ export default function AdminUsersPage() {
                                   <div className="min-w-0">
                                     <p className="font-medium truncate">{user.name || 'Unnamed'}</p>
                                     <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                                    {verificationDetails(user) && (
+                                      <p className="text-xs text-muted-foreground">{verificationDetails(user)}</p>
+                                    )}
                                   </div>
                                 </div>
                               </td>

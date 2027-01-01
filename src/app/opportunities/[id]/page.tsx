@@ -17,6 +17,7 @@ import { bookmarkService } from '@/services/bookmark.service';
 import { interestService } from '@/services/interest.service';
 import { opportunityService } from '@/services/opportunity.service';
 import { INVESTMENT_RANGES } from '@/constants';
+import { categoryLabel } from '@/utils/category';
 
 export default function OpportunityDetailsPage() {
   const params = useParams();
@@ -89,7 +90,7 @@ export default function OpportunityDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background pt-20 flex items-center justify-center">
+      <div className="min-h-screen bg-background pt-4 flex items-center justify-center">
         <p className="text-muted-foreground">Loading opportunity...</p>
       </div>
     );
@@ -97,7 +98,7 @@ export default function OpportunityDetailsPage() {
 
   if (!opportunity) {
     return (
-      <div className="min-h-screen bg-background pt-20 flex items-center justify-center">
+      <div className="min-h-screen bg-background pt-4 flex items-center justify-center">
         <div className="text-center">
           <p className="text-muted-foreground mb-4">Opportunity not found</p>
           <Link href="/opportunities">
@@ -111,7 +112,7 @@ export default function OpportunityDetailsPage() {
   const isLocked = !user;
 
   return (
-    <div className="min-h-screen bg-background pt-20">
+    <div className="min-h-screen bg-background pt-4">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Button */}
         <motion.div
@@ -137,13 +138,13 @@ export default function OpportunityDetailsPage() {
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex gap-2">
-                  <Badge variant="secondary">{opportunity.category}</Badge>
-                  {opportunity.isFeatured && <Badge className="bg-gold text-white">Featured</Badge>}
+                  <Badge variant="secondary">{categoryLabel(opportunity.category)}</Badge>
+                  {opportunity.isFeatured && <Badge className="bg-brand text-white">Featured</Badge>}
                   {opportunity.isUrgent && <Badge variant="destructive">Urgent</Badge>}
                 </div>
                 <div className="flex gap-2">
                   <Button variant="outline" size="icon" onClick={handleBookmark}>
-                    <Bookmark className={`h-5 w-5 ${isBookmarked ? 'fill-gold text-gold' : ''}`} />
+                    <Bookmark className={`h-5 w-5 ${isBookmarked ? 'fill-brand text-brand' : ''}`} />
                   </Button>
                   <Button variant="outline" size="icon">
                     <Share2 className="h-5 w-5" />
@@ -331,7 +332,7 @@ export default function OpportunityDetailsPage() {
                       <p className="text-sm text-muted-foreground mb-4">
                         Create a free account to unlock complete opportunity details and contact information
                       </p>
-                      <Button onClick={() => setShowLoginDialog(true)} className="w-full bg-gold hover:bg-gold/90 text-white">
+                      <Button onClick={() => setShowLoginDialog(true)} className="w-full bg-brand hover:bg-brand/90 text-white">
                         Login or Register
                       </Button>
                     </div>
@@ -346,7 +347,7 @@ export default function OpportunityDetailsPage() {
     help you connect with the opportunity owner.
   </p>
 </div>
-                      <Button className="w-full bg-gold hover:bg-gold/90 text-white">
+                      <Button className="w-full bg-brand hover:bg-brand/90 text-white">
                         Send Message
                       </Button>
                     </>
@@ -390,7 +391,7 @@ export default function OpportunityDetailsPage() {
                     </div>
                     <div>
                       <p className="font-medium">{opportunity.postedByName}</p>
-                      <p className="text-sm text-muted-foreground">Verified CA</p>
+                      <p className="text-sm text-muted-foreground">Member of The Consortium</p>
                     </div>
                   </div>
                 </CardContent>
@@ -410,7 +411,7 @@ export default function OpportunityDetailsPage() {
             </DialogHeader>
             <div className="flex flex-col gap-3">
               <Link href="/login" onClick={() => setShowLoginDialog(false)}>
-                <Button className="w-full bg-gold hover:bg-gold/90 text-white">
+                <Button className="w-full bg-brand hover:bg-brand/90 text-white">
                   Login
                 </Button>
               </Link>

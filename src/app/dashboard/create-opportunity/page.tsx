@@ -169,7 +169,7 @@ export default function CreateOpportunityPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background pt-20">
+    <div className="min-h-screen bg-background pt-4">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-4xl">
         {/* Header */}
         <motion.div
@@ -184,7 +184,7 @@ export default function CreateOpportunityPage() {
             </Button>
           </Link>
           <h1 className="font-heading text-4xl font-bold text-heading mb-2">Share Opportunity</h1>
-          <p className="text-muted-foreground">Share a business opportunity with the CA community</p>
+          <p className="text-muted-foreground">Share a business opportunity with CAs and companies on the network</p>
         </motion.div>
 
         {/* Form */}
@@ -215,7 +215,7 @@ export default function CreateOpportunityPage() {
                     <Label htmlFor="title">Title *</Label>
                     <Input
                       id="title"
-                      placeholder="e.g., Partnership Opportunity for CA Firm"
+                      placeholder="e.g., Distribution partner needed in Gujarat"
                       value={formData.title}
                       onChange={(e) => handleInputChange('title', e.target.value)}
                       required
@@ -488,7 +488,7 @@ export default function CreateOpportunityPage() {
                   <Button type="button" variant="outline" onClick={() => router.back()}>
                     Cancel
                   </Button>
-                  <Button type="submit" className="flex-1 bg-gold hover:bg-gold/90 text-white" disabled={loading}>
+                  <Button type="submit" className="flex-1 bg-brand hover:bg-brand/90 text-white" disabled={loading}>
                     {loading ? 'Creating...' : 'Submit for Approval'}
                   </Button>
                 </div>
