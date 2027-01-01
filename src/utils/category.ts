@@ -17,6 +17,16 @@ export function categoryLabel(id?: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function investmentLabel(range?: string): string {
-  return INVESTMENT_RANGES.find((r) => r.value === range)?.label ?? range ?? '';
+export function investmentLabel(listing: { investmentRange?: string; investmentMin?: number }): string {
+  const range: string = listing.investmentRange ?? '';
+  // Earlier Excel imports saved prices they could not read as NaN.
+  if (!range || range.includes('NaN') || Number.isNaN(listing.investmentMin)) return 'Price not listed';
+
+  const known = INVESTMENT_RANGES.find((r) => r.value === range);
+  if (known) return known.label;
+  if (range === 'upto50l') return 'Up to ₹50 Lakhs';
+  if (range === '100cr+') return '₹100 Crores or more';
+  const crores = range.match(/^([\d.]+)cr$/);
+  if (crores) return `₹${crores[1]} ${crores[1] === '1' ? 'Crore' : 'Crores'}`;
+  return range;
 }

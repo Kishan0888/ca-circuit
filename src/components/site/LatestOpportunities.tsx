@@ -42,7 +42,7 @@ export function LatestOpportunities() {
             </span>
             <span>{categoryLabel(o.category)}</span>
             <span>{o.city}</span>
-            <span className="font-semibold text-heading md:text-right">{investmentLabel(o.investmentRange)}</span>
+            <span className="font-semibold text-heading md:text-right">{investmentLabel(o)}</span>
           </Link>
         </li>
       ))}

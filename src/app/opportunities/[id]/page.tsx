@@ -16,8 +16,7 @@ import { useInterestStatus } from '@/hooks/useInterests';
 import { bookmarkService } from '@/services/bookmark.service';
 import { interestService } from '@/services/interest.service';
 import { opportunityService } from '@/services/opportunity.service';
-import { INVESTMENT_RANGES } from '@/constants';
-import { categoryLabel } from '@/utils/category';
+import { categoryLabel, investmentLabel } from '@/utils/category';
 
 export default function OpportunityDetailsPage() {
   const params = useParams();
@@ -82,11 +81,6 @@ export default function OpportunityDetailsPage() {
     console.error('[INTEREST] Error:', error);
   }
 };
-
-  const getInvestmentLabel = (range: string) => {
-    const found = INVESTMENT_RANGES.find(r => r.value === range);
-    return found?.label || range;
-  };
 
   if (loading) {
     return (
@@ -214,7 +208,7 @@ export default function OpportunityDetailsPage() {
                       <DollarSign className="h-5 w-5 text-muted-foreground" />
                       <div>
                         <p className="text-sm text-muted-foreground">Investment Range</p>
-                        <p className="font-medium">{getInvestmentLabel(opportunity.investmentRange)}</p>
+                        <p className="font-medium">{investmentLabel(opportunity)}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">

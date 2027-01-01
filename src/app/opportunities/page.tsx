@@ -379,7 +379,7 @@ function OpportunitiesContent() {
                 {/* Investment */}
                 <td className="px-4 py-4 whitespace-nowrap">
                   <span className="font-semibold text-brand">
-                    {investmentLabel(opportunity.investmentRange)}
+                    {investmentLabel(opportunity)}
                   </span>
                 </td>
 
@@ -464,7 +464,7 @@ function OpportunitiesContent() {
                     Investment
                   </p>
                   <p className="font-semibold text-brand">
-                    {investmentLabel(opportunity.investmentRange)}
+                    {investmentLabel(opportunity)}
                   </p>
                 </div>
 
